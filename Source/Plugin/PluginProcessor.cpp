@@ -4271,8 +4271,20 @@ void PitchNetAudioProcessor::finishPolyphonicAraRestore(
   if (onCanvas)
     if (auto *component = mainComponent->getComponent())
       component->repaint();
-  if (polyphonicRenderAfterRestore.erase(regionKey) > 0 && onCanvas)
+  const bool renderRequested = polyphonicRenderAfterRestore.erase(regionKey) > 0;
+  if (renderRequested && onCanvas) {
     requestPluginProjectRender(*project);
+  } else if (!project->getPolyphonicEdits().empty() && araDocumentController != nullptr) {
+    // Edits that came from saved or written state (not made in the window) have
+    // never been rendered: render them now so the region plays them, whether or
+    // not the editor is open. Without this a restored take plays the original.
+    if (auto *mod = araDocumentController->findModificationByKey(regionKey)) {
+      juce::MemoryBlock archive;
+      if (serializeAraRegionProject(regionKey, archive))
+        mod->setProjectArchive(archive.getData(), archive.getSize());
+      requestPluginProjectRender(*project, mod);
+    }
+  }
 }
 
 bool PitchNetAudioProcessor::araRegionProjectAppearsToCover(

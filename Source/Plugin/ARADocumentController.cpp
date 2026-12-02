@@ -2771,3 +2771,15 @@ bool PitchNetDocumentController::doStoreObjectsToStream(
 }
 
 #endif // JucePlugin_Enable_ARA
+
+PitchNetAudioModification *PitchNetDocumentController::findModificationByKey(
+    const juce::String &key) const {
+  if (currentDocument == nullptr || key.isEmpty())
+    return nullptr;
+  for (auto *source : currentDocument->getAudioSources<juce::ARAAudioSource>())
+    for (auto *modification :
+         source->getAudioModifications<PitchNetAudioModification>())
+      if (modification != nullptr && pitchnetModificationKey(*modification) == key)
+        return modification;
+  return nullptr;
+}

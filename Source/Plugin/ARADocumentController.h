@@ -33,6 +33,7 @@ struct AraResamplingState {
 class IMainView;
 class PitchNetAudioProcessor;
 class PitchNetDocumentController;
+class PitchNetAudioModification;
 class PitchNetEditorRenderer;
 
 /** Live ownership key for an audio modification.
@@ -446,6 +447,8 @@ public:
   void setDocumentProjectSnapshot(const Project &project,
                                   bool notifyHost = true);
   bool processExistingAudioSources(juce::ARADocument *document);
+  /** The live modification with this key (pitchnetModificationKey), or null. */
+  PitchNetAudioModification *findModificationByKey(const juce::String &key) const;
   bool processPlaybackRegions(
       const std::vector<juce::ARAPlaybackRegion *> &playbackRegions,
       double projectSampleRate);
